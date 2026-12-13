@@ -1,0 +1,336 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Paper Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:wght@400;600&family=Caveat:wght@600&display=swap"
+    rel="stylesheet">
+<style>
+    :root {
+        color-scheme: light dark;
+        --desk: #dfe3e0;
+        --sheet: #fff;
+        --ink: #182230;
+        --faint: #5b6573;
+        --rule: #c5ccd6;
+        --pen: #b3261e;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --desk: #10151c;
+            --sheet: #1a212b;
+            --ink: #e6e9ee;
+            --faint: #9aa4b2;
+            --rule: #36404e;
+            --pen: #ff7a6e;
+        }
+    }
+
+    body {
+        margin: 0;
+        background: var(--desk);
+        color: var(--ink);
+        font: 17px/1.55 "STIX Two Text", Georgia, serif;
+    }
+
+    main {
+        max-width: 50rem;
+        margin: 2rem auto;
+        background: var(--sheet);
+        padding: 2.5rem 2rem 3rem 6rem;
+        position: relative;
+        min-height: 80vh;
+    }
+
+    main::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 4.75rem;
+        border-left: 2px solid var(--pen);
+        opacity: .45;
+    }
+
+    h1 {
+        font-size: 1.7rem;
+        margin: 0;
+    }
+
+    header {
+        border-bottom: 3px double var(--ink);
+        padding-bottom: .75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    header p,
+    .meta {
+        color: var(--faint);
+        margin: .2rem 0;
+        font-size: .9rem;
+    }
+
+    .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+    }
+
+    .drop {
+        border: 1px dashed var(--faint);
+        padding: .8rem;
+        min-width: 0;
+    }
+
+    .drop span,
+    .meta {
+        display: block;
+        font-weight: 400;
+    }
+
+    input,
+    select,
+    textarea {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        box-sizing: border-box;
+        max-width: 100%;
+    }
+
+    input[type=text],
+    select {
+        border: 0;
+        border-bottom: 1px solid var(--ink);
+        padding: .3rem 0;
+        width: 100%;
+    }
+
+    select option {
+        background: var(--sheet);
+    }
+
+    .wide {
+        grid-column: 1/-1;
+    }
+
+    input[type=file] {
+        display: block;
+        width: 100%;
+        margin: .5rem 0;
+        font-weight: 400;
+    }
+
+    ::file-selector-button {
+        font: inherit;
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--ink);
+        padding: .25rem .8rem;
+        margin-right: .8rem;
+        cursor: pointer;
+    }
+
+    button {
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .go {
+        background: var(--ink);
+        color: var(--sheet);
+        border: 0;
+        padding: .6rem 1.4rem;
+        margin-top: 1.25rem;
+    }
+
+    .go:disabled {
+        opacity: .5;
+        cursor: wait;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--pen);
+        outline-offset: 2px;
+    }
+
+    ol {
+        list-style: none;
+        padding: 0;
+    }
+
+    li {
+        position: relative;
+        border-bottom: 1px solid var(--rule);
+        padding: 1rem 0;
+    }
+
+    .mark {
+        position: absolute;
+        left: -5rem;
+        top: .9rem;
+        width: 2.9rem;
+        height: 2.9rem;
+        display: grid;
+        place-items: center;
+        font: 600 1.7rem Caveat, cursive;
+        color: var(--pen);
+    }
+
+    .mark.again {
+        border: 2px solid var(--pen);
+        border-radius: 52% 46% 55% 45%;
+        transform: rotate(-7deg);
+    }
+
+    textarea {
+        width: 100%;
+        border: 0;
+        resize: vertical;
+        field-sizing: content;
+        min-height: 4.5rem;
+    }
+
+    .link {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--pen);
+        text-decoration: underline;
+        font-size: .9rem;
+    }
+
+    .warn {
+        border-left: 3px solid var(--pen);
+        padding-left: .8rem;
+    }
+
+    @media (max-width:600px) {
+        main {
+            margin: 0;
+            padding: 1.5rem 1rem 2rem 4rem;
+        }
+
+        main::before {
+            left: 3.25rem;
+        }
+
+        .mark {
+            left: -3.7rem;
+            width: 2.4rem;
+            height: 2.4rem;
+        }
+
+        .fields {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media print {
+        body {
+            background: #fff;
+        }
+
+        form,
+        .link,
+        .filter {
+            display: none;
+        }
+    }
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<script type="text/babel">
+    const { useState } = React;
+    const short = t => t.replace(/\s*\d+\s*hours?\s*$/i, "").replace(/^Module:\s*(\d+)\s*/i, "Module $1: ");
+    const stem = n => n.replace(/\.pdf$/i, "").replace(/\s+/g, "_");
+
+    function App() {
+        const [rows, setRows] = useState(null);
+        const [status, setStatus] = useState("");
+        const [busy, setBusy] = useState(false);
+        const [files, setFiles] = useState([]);
+        const [topic, setTopic] = useState("");
+        const [missing, setMissing] = useState([]);
+
+        async function submit(e) {
+            e.preventDefault();
+            const data = new FormData(e.target);
+            data.get("gone").split(",").map(t => t.trim()).filter(Boolean).forEach(t => data.append("deleted", t));
+            data.delete("gone");
+            setBusy(true); setRows(null); setTopic(""); setMissing([]);
+            setStatus("Reading your papers. Scanned pages can take a few minutes.");
+            try {
+                const res = await fetch("/api/analyse", { method: "POST", body: data });
+                const body = await res.json();
+                if (!res.ok) throw new Error(body.error);
+                setRows(body.map((r, id) => ({ ...r, id })));
+                const seen = body.flatMap(r => r.seen_in.split("; "));
+                setMissing(files.filter(f => !seen.includes(stem(f))));
+                setStatus(body.length ? "" : "No questions are left after removing those topics.");
+            } catch (err) {
+                setStatus("Could not analyse these files. " + err.message);
+            }
+            setBusy(false);
+        }
+
+        const topics = [...new Set((rows || []).map(r => r.topic))].sort();
+        const shown = (rows || []).filter(r => !topic || r.topic === topic);
+
+        return (
+            <main>
+                <header>
+                    <h1>Exam Paper Analyzer</h1>
+                    <p>Add your past papers. See which questions keep coming back.</p>
+                </header>
+                <form onSubmit={submit}>
+                    <div className="fields">
+                        <label className="drop">Question papers (PDF, several at once)
+                            <input name="papers" type="file" accept=".pdf" multiple required onChange={e => setFiles([...e.target.files].map(f => f.name))} />
+                        </label>
+                        <label className="drop">Syllabus (one PDF)
+                            <input name="syllabus" type="file" accept=".pdf" required />
+                        </label>
+                        <label className="wide">Topics removed from this exam
+                            <input name="gone" type="text" placeholder="For example: root locus, Module:7" />
+                        </label>
+                    </div>
+                    <button className="go" disabled={busy}>{busy ? "Analysing..." : "Analyse papers"}</button>
+                </form>
+                <p role="status">{status}</p>
+                {missing.length > 0 && <p className="warn">No questions are listed from: {missing.join(", ")}. They may not have been read, or their topics were removed.</p>}
+                {rows?.length > 0 && <React.Fragment>
+                    <h2>Most likely to repeat</h2>
+                    <p className="meta">The number in the margin is how many papers asked it.</p>
+                    <label className="filter">Show
+                        <select value={topic} onChange={e => setTopic(e.target.value)}>
+                            <option value="">All modules</option>
+                            {topics.map(t => <option key={t} value={t}>{short(t)}</option>)}
+                        </select>
+                    </label>
+                    <ol>
+                        {shown.map(r => (
+                            <li key={r.id}>
+                                <span className={r.papers > 1 ? "mark again" : "mark"} aria-label={"Asked in " + r.papers + " papers"}>{r.papers}×</span>
+                                <textarea aria-label="Question text" value={r.question} onChange={e => setRows(rows.map(x => x.id === r.id ? { ...x, question: e.target.value } : x))} />
+                                <span className="meta">{short(r.topic)}</span>
+                                <span className="meta">From {r.seen_in.replaceAll("; ", ", ")}</span>
+                                <button className="link" onClick={() => setRows(rows.filter(x => x.id !== r.id))}>Remove question</button>
+                            </li>
+                        ))}
+                    </ol>
+                    <button className="link" onClick={() => window.print()}>Print this list</button>
+                </React.Fragment>}
+            </main>
+        );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
